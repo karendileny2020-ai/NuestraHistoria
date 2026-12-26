@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nuestra Historia de Amor</title>
+  <style>
+    :root {
+      --bg: #0f0d14;
+      --gold: #f5c97b;
+      --rose: #ff7a9e;
+      --cream: #fff6ec;
+      --shadow: rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #1f192b, #0c0a12);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 1200px;
+      max-height: 700px;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: #14121b;
+    }
+
+    /* HUD */
+    #hud {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 1160px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(18, 15, 28, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cream);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-btn {
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .hud-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    #chapter-badge {
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
+
+    /* Start Screen */
+    #start-screen {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(35, 22, 46, 0.88), rgba(10, 8, 16, 0.96));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 50;
+      transition: opacity 0.6s ease;
+    }
+
+    #start-screen h1 {
+      font-size: clamp(30px, 5vw, 56px);
+      margin: 0 0 10px;
+      background: linear-gradient(135deg, #fff6ec, #f5c97b, #ff8fb1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 20px rgba(255, 122, 158, 0.3));
+    }
+
+    #start-screen p {
+      max-width: 560px;
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.6;
+      color: #e6dceb;
+      margin: 0 0 28px;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #ff7a9e, #e84e7f);
+      color: #fff;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(232, 78, 127, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .primary-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 38px rgba(232, 78, 127, 0.6);
+    }
+
+    /* Dialog Box */
+    #dialog-box {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 780px);
+      background: rgba(18, 14, 28, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(245, 201, 123, 0.35);
+      border-radius: 18px;
+      padding: 18px 22px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+      z-index: 30;
+      display: none;
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    #dialog-speaker {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    #dialog-text {
+      font-size: 16px;
+      line-height: 1.5;
+      color: #fff6ec;
+      margin-bottom: 12px;
+    }
+
+    #dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .choice-btn:hover {
+      background: rgba(255, 122, 158, 0.85);
+      border-color: transparent;
+      transform: translateY(-1px);
+    }
+    .choice-btn.yes {
+      background: linear-gradient(135deg, #ff7a9e, #e84e7f);
+      border: none;
+      box-shadow: 0 6px 18px rgba(232, 78, 127, 0.4);
+    }
+
+    /* Prompt Hint */
+    #hint-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.55);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #f0e6f6;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Mobile Touch Controls */
+    #touch-controls {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      right: 18px;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    @media (pointer: coarse), (max-width: 780px) {
+      #touch-controls { display: flex; }
+      #hint-bar { display: none; }
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .tbtn {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(20, 16, 30, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+    .tbtn:active { background: rgba(255, 122, 158, 0.7); }
+
+    #action-tbtn {
+      pointer-events: auto;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff7a9e, #e84e7f);
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(232, 78, 127, 0.45);
+    }
+
+    /* WhatsApp Overlay */
+    #whatsapp-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.88);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .phone {
+      width: min(360px, 95vw);
+      height: min(640px, 90vh);
+      background: #0b141a;
+      border-radius: 34px;
+      border: 6px solid #2b2b33;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .wa-header {
+      background: #202c33;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #e9edef;
+    }
+
+    .wa-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6d4c41, #4e342e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #ffe0b2;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .wa-info {
+      flex: 1;
+      line-height: 1.2;
+    }
+    .wa-name { font-weight: 600; font-size: 15px; }
+    .wa-status { font-size: 12px; color: #8696a0; }
+
+    .wa-body {
+      flex: 1;
+      padding: 14px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #0b141a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .wa-date {
+      align-self: center;
+      background: #182229;
+      color: #8696a0;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin: 4px 0;
+    }
+
+    .wa-msg {
+      max-width: 82%;
+      padding: 7px 11px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      line-height: 1.38;
+      position: relative;
+      color: #e9edef;
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .wa-msg.in {
+      align-self: flex-start;
+      background: #202c33;
+      border-top-left-radius: 2px;
+    }
+    .wa-msg.out {
+      align-self: flex-end;
+      background: #005c4b;
+      border-top-right-radius: 2px;
+    }
+
+    .wa-time {
+      position: absolute;
+      right: 8px;
+      bottom: 3px;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .wa-footer {
+      background: #202c33;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #wa-continue-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 999px;
+      background: #00a884;
+      color: #0b141a;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Envelope & Letter Overlay */
+    #letter-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(45, 22, 42, 0.92), rgba(10, 7, 14, 0.97));
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 45;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: 300px;
+      height: 195px;
+      cursor: pointer;
+      perspective: 900px;
+      transition: transform 0.3s ease;
+    }
+    .envelope-wrap:hover { transform: scale(1.04); }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: #e8c3a5;
+      border-radius: 10px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #d8ae8d;
+      clip-path: polygon(0 0, 100% 0, 50% 58%);
+      transform-origin: top center;
+      transition: transform 0.7s ease;
+      z-index: 4;
+    }
+
+    .env-front {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #f2d5bd, #e2b896);
+      clip-path: polygon(0 100%, 0 0, 50% 55%, 100% 0, 100% 100%);
+      border-radius: 10px;
+      z-index: 3;
+    }
+
+    .env-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff6b8f, #c81d4e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      z-index: 5;
+      transition: opacity 0.4s ease;
+    }
+
+    .envelope-wrap.open .env-flap { transform: rotateX(180deg); }
+    .envelope-wrap.open .env-seal { opacity: 0; pointer-events: none; }
+
+    #letter-prompt {
+      margin-top: 22px;
+      font-size: 16px;
+      color: var(--gold);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    #letter-card {
+      display: none;
+      width: min(600px, 94vw);
+      max-height: 82vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fffaf3, #f8ece0);
+      color: #3d2a2f;
+      border-radius: 18px;
+      padding: 32px 28px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(200, 140, 110, 0.25);
+      animation: fadeUpCard 0.6s ease;
+      position: relative;
+    }
+
+    @keyframes fadeUpCard {
+      from { opacity: 0; transform: translateY(25px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    #letter-card h2 {
+      margin: 0 0 14px;
+      font-family: Georgia, 'Times New Roman', serif;
+      color: #b5385c;
+      font-size: 26px;
+      text-align: center;
+    }
+
+    #letter-card p {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 16px;
+      line-height: 1.75;
+      margin: 0 0 14px;
+    }
+
+    .letter-sig {
+      text-align: right;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 700;
+      color: #b5385c;
+      margin-top: 18px;
+      font-size: 18px;
+    }
+
+    /* Fade Curtain */
+    #curtain {
+      position: absolute;
+      inset: 0;
+      background: #0a0810;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-pill">
+        <span>❤️</span>
+        <span id="chapter-badge">Capítulo 1: El Reencuentro</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="hud-pill hud-btn" id="music-btn" title="Música">🔇 Música</button>
+        <button class="hud-pill hud-btn" id="skip-btn" title="Siguiente escena">Siguiente ▸</button>
+      </div>
+    </div>
+
+    <!-- Hint Bar -->
+    <div id="hint-bar">Muévete con las <b>Flechas del Teclado</b> • Presiona <b>Espacio</b> o <b>Enter</b> para avanzar</div>
+
+    <!-- Mobile Controls -->
+    <div id="touch-controls">
+      <div class="dpad">
+        <div></div>
+        <button class="tbtn" data-dir="ArrowUp">▲</button>
+        <div></div>
+        <button class="tbtn" data-dir="ArrowLeft">◄</button>
+        <button class="tbtn" data-dir="ArrowDown">▼</button>
+        <button class="tbtn" data-dir="ArrowRight">►</button>
+      </div>
+      <button id="action-tbtn">Acción</button>
+    </div>
+
+    <!-- Dialog Box -->
+    <div id="dialog-box">
+      <div id="dialog-speaker"></div>
+      <div id="dialog-text"></div>
+      <div id="dialog-actions"></div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen">
+      <h1>Nuestra Historia de Amor</h1>
+      <p>Un pequeño viaje interactivo por nuestros momentos más especiales: desde vernos en la iglesia, las tardes de películas, los chats diarios, la pedida de novios, nuestras citas, el anillo y nuestros 2 años juntos.</p>
+      <button class="primary-btn" id="start-btn">Comenzar Nuestra Historia ❤️</button>
+    </div>
+
+    <!-- WhatsApp Overlay -->
+    <div id="whatsapp-overlay">
+      <div class="phone">
+        <div class="wa-header">
+          <div class="wa-avatar">M</div>
+          <div class="wa-info">
+            <div class="wa-name">Mi Amor ❤️</div>
+            <div class="wa-status" id="wa-status">en línea</div>
+          </div>
+        </div>
+        <div class="wa-body" id="wa-body"></div>
+        <div class="wa-footer">
+          <button id="wa-continue-btn" style="display:none;">Ir afuera de la iglesia ➜</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Envelope & Letter Overlay -->
+    <div id="letter-overlay">
+      <div class="envelope-wrap" id="envelope">
+        <div class="env-back"></div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="env-seal">❤️</div>
+      </div>
+      <div id="letter-prompt">Toca el sobre para abrir tu carta</div>
+
+      <div id="letter-card">
+        <h2>Para ti, mi amor — Felices 2 Años ❤️</h2>
+        <p>Desde aquel día en la iglesia en el que nos volvimos a ver después de tanto tiempo, mi vida cambió por completo y se llenó de una luz que jamás imaginé.</p>
+        <p>Todavía sonrío al recordar esa tarde en la sala del segundo nivel viendo películas y hablando sin parar, como si el tiempo se hubiera detenido solo para nosotros dos. Y ni hablar de nuestros chats diarios por WhatsApp, donde cada mensaje tuyo se volvió mi parte favorita del día.</p>
+        <p>Nunca olvidaré cómo te acercaste lentamente afuera de la iglesia para preguntarme <em>"¿Puedo ser tu novio?"</em>. Decirte que sí ha sido una de las decisiones más bonitas de mi vida.</p>
+        <p>Gracias por cada cita en Sambil, por cada paseo en el parque, por cada cena juntos, por tu paciencia, por tu risa, por cuidar de mí y por hacerme sentir tan amada. Cuando al cumplir nuestro primer año te pusiste de rodillas con ese anillo, me hiciste la mujer más feliz del mundo.</p>
+        <p>Hoy celebramos <b>2 años juntos</b>, y solo quiero que sepas lo increíblemente especial que eres para mí. Eres mi lugar seguro, mi mejor amigo, mi compañero de aventuras y el amor de mi vida. Que Dios nos siga bendiciendo y nos permita seguir escribiendo muchos capítulos más, siempre de la mano.</p>
+        <div class="letter-sig">Con todo mi amor, siempre tuya. ❤️</div>
+        <div style="text-align:center; margin-top:22px;">
+          <button class="primary-btn" id="replay-btn">Volver a vivir nuestra historia</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="curtain"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const W = 1280;
+    const H = 720;
+
+    // UI Elements
+    const startScreen = document.getElementById('start-screen');
+    const startBtn = document.getElementById('start-btn');
+    const chapterBadge = document.getElementById('chapter-badge');
+    const dialogBox = document.getElementById('dialog-box');
+    const dialogSpeaker = document.getElementById('dialog-speaker');
+    const dialogText = document.getElementById('dialog-text');
+    const dialogActions = document.getElementById('dialog-actions');
+    const musicBtn = document.getElementById('music-btn');
+    const skipBtn = document.getElementById('skip-btn');
+    const curtain = document.getElementById('curtain');
+    const waOverlay = document.getElementById('whatsapp-overlay');
+    const waBody = document.getElementById('wa-body');
+    const waStatus = document.getElementById('wa-status');
+    const waContinueBtn = document.getElementById('wa-continue-btn');
+    const letterOverlay = document.getElementById('letter-overlay');
+    const envelope = document.getElementById('envelope');
+    const letterPrompt = document.getElementById('letter-prompt');
+    const letterCard = document.getElementById('letter-card');
+    const replayBtn = document.getElementById('replay-btn');
+
+    // Keyboard & Touch State
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
+      if ((e.code === 'Space' || e.code === 'Enter') && currentDialogCallback) {
+        const btn = dialogActions.querySelector('button');
+        if (btn) btn.click();
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    document.querySelectorAll('.tbtn').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const start = (e) => { e.preventDefault(); keys[dir] = true; };
+      const end = (e) => { e.preventDefault(); keys[dir] = false; };
+      btn.addEventListener('touchstart', start);
+      btn.addEventListener('touchend', end);
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+    });
+    document.getElementById('action-tbtn').addEventListener('click', () => {
+      const btn = dialogActions.querySelector('button');
+      if (btn) btn.click();
+    });
+
+    // Simple Romantic Piano Synthesizer (Web Audio API)
+    let audioCtx = null;
+    let musicOn = false;
+    let musicTimer = null;
+    const notes = [261.63, 329.63, 392.00, 493.88, 293.66, 349.23, 440.00, 523.25, 220.00, 261.63, 329.63, 392.00];
+    let noteIdx = 0;
+
+    function playPianoNote(freq, dur = 1.2) {
+      if (!audioCtx || !musicOn) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
+
+    function toggleMusic() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      musicOn = !musicOn;
+      musicBtn.textContent = musicOn ? '🔊 Música' : '🔇 Música';
+      if (musicOn) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        musicTimer = setInterval(() => {
+          playPianoNote(notes[noteIdx % notes.length], 1.6);
+          noteIdx++;
+        }, 720);
+      } else {
+        clearInterval(musicTimer);
+      }
+    }
+    musicBtn.addEventListener('click', toggleMusic);
+
+    // Game State
+    const SCENES = [
+      'church_in',
+      'living_room',
+      'whatsapp',
+      'church_out',
+      'dates_sambil',
+      'dates_park',
+      'dates_restaurant',
+      'proposal',
+      'letter'
+    ];
+
+    let sceneIndex = 0;
+    let sceneTime = 0;
+    let running = false;
+    let currentDialogCallback = null;
+    let sceneFlag = 0;
+    let particles = [];
+
+    // Characters
+    const boy = {
+      x: 820, y: 515, dir: -1, walkCycle: 0,
+      kneeling: false, holdingRing: false, sitting: false
+    };
+    const girl = {
+      x: 380, y: 525, dir: 1, walkCycle: 0,
+      sitting: false
+    };
+
+    function spawnHearts(x, y, count = 12) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 90,
+          y: y + (Math.random() - 0.5) * 40,
+          vx: (Math.random() - 0.5) * 40,
+          vy: -55 - Math.random() * 65,
+          size: 8 + Math.random() * 10,
+          alpha: 1,
+          color: Math.random() > 0.4 ? '#ff7a9e' : '#ffd166'
+        });
+      }
+    }
+
+    function showDialog(speaker, text, buttons = [{ label: 'Continuar ➜', cls: '', onClick: null }]) {
+      dialogSpeaker.textContent = speaker;
+      dialogText.textContent = text;
+      dialogActions.innerHTML = '';
+      dialogBox.style.display = 'block';
+      currentDialogCallback = buttons[0]?.onClick || true;
+
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn ' + (b.cls || '');
+        btn.textContent = b.label;
+        btn.onclick = () => {
+          dialogBox.style.display = 'none';
+          currentDialogCallback = null;
+          if (b.onClick) b.onClick();
+        };
+        dialogActions.appendChild(btn);
+      });
+    }
+
+    function hideDialog() {
+      dialogBox.style.display = 'none';
+      currentDialogCallback = null;
+    }
+
+    function transitionTo(nextIdx) {
+      curtain.style.opacity = '1';
+      hideDialog();
+      setTimeout(() => {
+        sceneIndex = nextIdx;
+        sceneTime = 0;
+        sceneFlag = 0;
+        particles = [];
+        setupScene(SCENES[sceneIndex]);
+        curtain.style.opacity = '0';
+      }, 450);
+    }
+
+    function setupScene(name) {
+      waOverlay.style.display = 'none';
+      letterOverlay.style.display = 'none';
+      boy.kneeling = false;
+      boy.holdingRing = false;
+      boy.sitting = false;
+      girl.sitting = false;
+
+      if (name === 'church_in') {
+        chapterBadge.textContent = 'Capítulo 1: El Reencuentro en la Iglesia';
+        girl.x = 340; girl.y = 530; girl.dir = 1;
+        boy.x = 920; boy.y = 530; boy.dir = -1;
+        showDialog('Narrador', 'Después de mucho tiempo sin verse, sus miradas se cruzaron dentro de la iglesia. Camina hacia él con las flechas del teclado.');
+      } else if (name === 'living_room') {
+        chapterBadge.textContent = 'Capítulo 2: Tarde de Películas (2do Nivel)';
+        girl.x = 580; girl.y = 485; girl.dir = 1; girl.sitting = true;
+        boy.x = 700; boy.y = 485; boy.dir = -1; boy.sitting = true;
+        showDialog('Narrador', 'Los dejaron solos en la sala de televisión del segundo nivel. Mientras la película iluminaba el cuarto, empezaron a hablar de sus películas favoritas.', [
+          { label: 'Escuchar conversación', onClick: () => {
+            showDialog('Él (moreno y alto)', 'Me encanta pasar tiempo contigo... podríamos ver películas así todos los días.', [
+              { label: 'Responder', onClick: () => {
+                showDialog('Ella', 'A mí también, me encanta hablar contigo de películas. ¡Qué bonito momento!', [
+                  { label: 'Ir al chat de WhatsApp ➜', cls: 'yes', onClick: () => transitionTo(2) }
+                ]);
+              }}
+            ]);
+          }}
+        ]);
+      } else if (name === 'whatsapp') {
+        chapterBadge.textContent = 'Capítulo 3: Nuestro Chat Diario';
+        startWhatsAppScene();
+      } else if (name === 'church_out') {
+        chapterBadge.textContent = 'Capítulo 4: Afuera de la Iglesia';
+        girl.x = 460; girl.y = 535; girl.dir = 1;
+        boy.x = 940; boy.y = 535; boy.dir = -1;
+        showDialog('Narrador', 'Afuera de la iglesia, bajo el cielo dorado del atardecer, él comenzó a acercarse lentamente...');
+      } else if (name === 'dates_sambil') {
+        chapterBadge.textContent = 'Capítulo 5: Cita en Sambil';
+        girl.x = 520; girl.y = 540; girl.dir = 1;
+        boy.x = 640; boy.y = 540; boy.dir = -1;
+        showDialog('Narrador', 'Llegaron las citas inolvidables: paseos por Sambil, risas, fotos y helados juntos. Puedes caminar un poco o continuar.', [
+          { label: 'Siguiente cita: El Parque ➜', cls: 'yes', onClick: () => transitionTo(5) }
+        ]);
+      } else if (name === 'dates_park') {
+        chapterBadge.textContent = 'Capítulo 5: Cita en el Parque';
+        girl.x = 510; girl.y = 535; girl.dir = 1;
+        boy.x = 635; boy.y = 535; boy.dir = -1;
+        showDialog('Narrador', 'Tardes tranquilas caminando de la mano en el parque, viendo cómo el amor crecía cada día.', [
+          { label: 'Siguiente cita: Restaurante ➜', cls: 'yes', onClick: () => transitionTo(6) }
+        ]);
+      } else if (name === 'dates_restaurant') {
+        chapterBadge.textContent = 'Capítulo 5: Cena Romántica';
+        girl.x = 545; girl.y = 495; girl.dir = 1; girl.sitting = true;
+        boy.x = 735; boy.y = 495; boy.dir = -1; boy.sitting = true;
+        showDialog('Narrador', 'Cenas a la luz de las velas celebrando cada mes juntos, siempre con esa sonrisa que los unía.', [
+          { label: '1 Año Después... ➜', cls: 'yes', onClick: () => transitionTo(7) }
+        ]);
+      } else if (name === 'proposal') {
+        chapterBadge.textContent = 'Capítulo 6: Nuestro Primer Año ❤️';
+        girl.x = 540; girl.y = 540; girl.dir = 1;
+        boy.x = 700; boy.y = 540; boy.dir = -1;
+        boy.kneeling = true;
+        boy.holdingRing = true;
+        showDialog('Él (de rodillas con el anillo)', 'Hoy cumplimos 1 año juntos y no imagino mi futuro sin ti. ¿Aceptas algún día casarte conmigo?', [
+          { label: '¡SÍ, ACEPTO! 💍❤️', cls: 'yes', onClick: () => {
+            spawnHearts(620, 420, 35);
+            showDialog('Ella', '¡Sí, mil veces sí! Eres el amor de mi vida.', [
+              { label: 'Abrir tu carta de 2 años ✉️', cls: 'yes', onClick: () => transitionTo(8) }
+            ]);
+          }}
+        ]);
+      } else if (name === 'letter') {
+        chapterBadge.textContent = 'Capítulo 7: Carta de 2 Años Juntos';
+        letterOverlay.style.display = 'flex';
+        envelope.style.display = 'block';
+        envelope.classList.remove('open');
+        letterPrompt.style.display = 'block';
+        letterCard.style.display = 'none';
+      }
+    }
+
+    // WhatsApp Chat Simulation
+    function startWhatsAppScene() {
+      waOverlay.style.display = 'flex';
+      waBody.innerHTML = '<div class="wa-date">HOY</div>';
+      waContinueBtn.style.display = 'none';
+
+      const msgs = [
+        { type: 'in', text: 'Hola mi niña hermosa, ¿cómo estás? 😊', time: '8:12 PM' },
+        { type: 'out', text: '¡Hola! Muy bien y feliz de hablar contigo como todos los días ❤️', time: '8:13 PM' },
+        { type: 'in', text: 'No sabes cuánto disfruto hablar contigo… desde que nos vimos en la iglesia no dejo de pensar en ti.', time: '8:14 PM' },
+        { type: 'out', text: 'Aww, yo tampoco 🥺', time: '8:15 PM' },
+        { type: 'in', text: 'Tengo algo muy importante que decirte…', time: '8:16 PM' },
+        { type: 'in', text: 'La próxima vez que nos veamos en la iglesia, te voy a pedir que seas mi novia ❤️', time: '8:17 PM' },
+        { type: 'out', text: '¡Ay qué emoción! Voy a estar esperando ese momento 🥰', time: '8:18 PM' }
+      ];
+
+      let i = 0;
+      const sendNext = () => {
+        if (i >= msgs.length) {
+          waStatus.textContent = 'en línea';
+          waContinueBtn.style.display = 'block';
+          return;
+        }
+        waStatus.textContent = msgs[i].type === 'in' ? 'escribiendo...' : 'en línea';
+        setTimeout(() => {
+          const m = msgs[i];
+          const div = document.createElement('div');
+          div.className = 'wa-msg ' + m.type;
+          div.innerHTML = `${m.text}<span class="wa-time">${m.time}</span>`;
+          waBody.appendChild(div);
+          waBody.scrollTop = waBody.scrollHeight;
+          i++;
+          setTimeout(sendNext, 950);
+        }, 550);
+      };
+      sendNext();
+    }
+
+    waContinueBtn.addEventListener('click', () => transitionTo(3));
+
+    envelope.addEventListener('click', () => {
+      envelope.classList.add('open');
+      letterPrompt.style.display = 'none';
+      setTimeout(() => {
+        envelope.style.display = 'none';
+        letterCard.style.display = 'block';
+      }, 650);
+    });
+
+    replayBtn.addEventListener('click', () => transitionTo(0));
+    skipBtn.addEventListener('click', () => {
+      if (sceneIndex < SCENES.length - 1) transitionTo(sceneIndex + 1);
+    });
+
+    startBtn.addEventListener('click', () => {
+      startScreen.style.opacity = '0';
+      setTimeout(() => { startScreen.style.display = 'none'; }, 600);
+      running = true;
+      setupScene(SCENES[0]);
+      if (!musicOn) toggleMusic();
+    });
+
+    // Drawing Characters (Realistic Stylized)
+    function drawBoy(ctx, b) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(b.dir, 1);
+
+      const walk = Math.sin(b.walkCycle) * 7;
+      const bob = Math.abs(Math.cos(b.walkCycle)) * 2.5;
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.beginPath();
+      ctx.ellipse(0, 62, 30, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const skin = '#6e432d'; // moreno
+      const shirt = '#263859';
+      const pants = '#1e2028';
+      const hair = '#181414';
+
+      if (b.kneeling) {
+        // Kneeling proposal pose
+        ctx.fillStyle = pants;
+        ctx.beginPath(); ctx.roundRect(-18, 22, 36, 34, 8); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(10, 38, 26, 20, 8); ctx.fill();
+        // Shoes
+        ctx.fillStyle = '#0e0e12';
+        ctx.beginPath(); ctx.ellipse(28, 59, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+        // Torso
+        ctx.fillStyle = shirt;
+        ctx.beginPath(); ctx.roundRect(-20, -45, 40, 72, 12); ctx.fill();
+        // Collar
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(-9, -45); ctx.lineTo(0, -30); ctx.lineTo(9, -45); ctx.fill();
+        // Arm holding ring box
+        ctx.strokeStyle = shirt; ctx.lineWidth = 13; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(8, -28); ctx.lineTo(44, -18); ctx.stroke();
+        ctx.fillStyle = skin;
+        ctx.beginPath(); ctx.arc(46, -18, 7, 0, Math.PI * 2); ctx.fill();
+        // Ring box + sparkling ring
+        if (b.holdingRing) {
+          ctx.fillStyle = '#9e1c3e';
+          ctx.fillRect(42, -32, 16, 12);
+          ctx.strokeStyle = '#ffd166';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(50, -35, 5, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#e0f7ff';
+          ctx.beginPath(); ctx.arc(50, -41, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Head (taller build)
+        ctx.fillStyle = skin;
+        ctx.fillRect(-7, -56, 14, 14);
+        ctx.beginPath(); ctx.ellipse(0, -76, 20, 24, 0, 0, Math.PI * 2); ctx.fill();
+        // Hair
+        ctx.fillStyle = hair;
+        ctx.beginPath(); ctx.arc(0, -82, 21, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillRect(-20, -84, 6, 14);
+        // Eyes & smile
+        ctx.fillStyle = '#111';
+        ctx.beginPath(); ctx.arc(7, -77, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#3b1e12'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(7, -69, 5, 0.1, Math.PI - 0.1); ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      // Legs
+      ctx.fillStyle = pants;
+      if (!b.sitting) {
+        ctx.beginPath(); ctx.roundRect(-14 + walk, 6, 13, 52, 6); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(1 - walk, 6, 13, 52, 6); ctx.fill();
+        ctx.fillStyle = '#0f0f13';
+        ctx.beginPath(); ctx.ellipse(-7 + walk, 59, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(8 - walk, 59, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.roundRect(-16, 18, 32, 22, 8); ctx.fill();
+      }
+
+      // Torso (tall & broad)
+      ctx.fillStyle = shirt;
+      ctx.beginPath(); ctx.roundRect(-22, -74 - bob, 44, 84, 14); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.moveTo(-10, -74 - bob); ctx.lineTo(0, -56 - bob); ctx.lineTo(10, -74 - bob); ctx.fill();
+
+      // Arms
+      ctx.strokeStyle = shirt; ctx.lineWidth = 13; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, -54 - bob); ctx.lineTo(14 - walk * 0.6, -12 - bob); ctx.stroke();
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.arc(14 - walk * 0.6, -10 - bob, 6.5, 0, Math.PI * 2); ctx.fill();
+
+      // Neck & Head
+      ctx.fillStyle = skin;
+      ctx.fillRect(-7, -86 - bob, 14, 15);
+      ctx.beginPath(); ctx.ellipse(0, -106 - bob, 20, 24, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Hair
+      ctx.fillStyle = hair;
+      ctx.beginPath(); ctx.arc(0, -112 - bob, 21, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-20, -114 - bob, 6, 16);
+
+      // Eyes & Smile
+      ctx.fillStyle = '#111';
+      ctx.beginPath(); ctx.arc(7, -107 - bob, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#3b1e12'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(7, -99 - bob, 5, 0.1, Math.PI - 0.1); ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawGirl(ctx, g) {
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.scale(g.dir, 1);
+
+      const walk = Math.sin(g.walkCycle) * 6;
+      const bob = Math.abs(Math.cos(g.walkCycle)) * 2;
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(0, 56, 25, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const skin = '#f7d8c5'; // blanquita
+      const hair = '#3a2219'; // cabello largo oscuro
+      const dress = '#d9537f';
+
+      // Long hair back
+      ctx.fillStyle = hair;
+      ctx.beginPath();
+      ctx.roundRect(-22, -88 - bob, 36, 92, 16);
+      ctx.fill();
+
+      // Legs
+      ctx.fillStyle = skin;
+      if (!g.sitting) {
+        ctx.beginPath(); ctx.roundRect(-10 + walk, 12, 9, 42, 5); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(1 - walk, 12, 9, 42, 5); ctx.fill();
+        ctx.fillStyle = '#4a2333';
+        ctx.beginPath(); ctx.ellipse(-5 + walk, 54, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(6 - walk, 54, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Dress (shorter petite height)
+      ctx.fillStyle = dress;
+      ctx.beginPath();
+      ctx.moveTo(-16, -42 - bob);
+      ctx.lineTo(16, -42 - bob);
+      ctx.lineTo(25, 22 - bob);
+      ctx.lineTo(-25, 22 - bob);
+      ctx.closePath();
+      ctx.fill();
+
+      // Arm
+      ctx.strokeStyle = skin; ctx.lineWidth = 9; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, -34 - bob); ctx.lineTo(12 - walk * 0.5, -2 - bob); ctx.stroke();
+
+      // Neck & Head
+      ctx.fillStyle = skin;
+      ctx.fillRect(-5, -56 - bob, 10, 14);
+      ctx.beginPath(); ctx.ellipse(0, -72 - bob, 18, 21, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Hair front bang
+      ctx.fillStyle = hair;
+      ctx.beginPath(); ctx.arc(0, -76 - bob, 19, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+      // Blush
+      ctx.fillStyle = 'rgba(255, 110, 135, 0.4)';
+      ctx.beginPath(); ctx.ellipse(8, -66 - bob, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+      // Eye & smile
+      ctx.fillStyle = '#1b1414';
+      ctx.beginPath(); ctx.arc(7, -72 - bob, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#9c4c58'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(7, -64 - bob, 4.5, 0.1, Math.PI - 0.1); ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Scene Backgrounds
+    function drawChurchInside() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#3a2a24');
+      g.addColorStop(1, '#5e4332');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // Floor
+      ctx.fillStyle = '#6f4e37';
+      ctx.fillRect(0, 490, W, 230);
+
+      // Stained glass windows
+      [240, 640, 1040].forEach(wx => {
+        ctx.fillStyle = '#1e1624';
+        ctx.beginPath(); ctx.roundRect(wx - 55, 90, 110, 260, [55, 55, 0, 0]); ctx.fill();
+        const wg = ctx.createLinearGradient(wx, 90, wx, 350);
+        wg.addColorStop(0, '#ffcf70');
+        wg.addColorStop(0.5, '#ff8fb1');
+        wg.addColorStop(1, '#7ab8ff');
+        ctx.fillStyle = wg;
+        ctx.beginPath(); ctx.roundRect(wx - 46, 100, 92, 240, [46, 46, 0, 0]); ctx.fill();
+
+        // Warm light beam
+        ctx.fillStyle = 'rgba(255, 225, 160, 0.1)';
+        ctx.beginPath();
+        ctx.moveTo(wx - 46, 340); ctx.lineTo(wx + 46, 340);
+        ctx.lineTo(wx + 120, 620); ctx.lineTo(wx - 120, 620);
+        ctx.closePath(); ctx.fill();
+      });
+
+      // Cross at altar
+      ctx.fillStyle = '#f5c97b';
+      ctx.fillRect(634, 150, 12, 95);
+      ctx.fillRect(606, 178, 68, 12);
+
+      // Wooden pews
+      ctx.fillStyle = '#4a2e1d';
+      ctx.fillRect(100, 430, 320, 42);
+      ctx.fillRect(860, 430, 320, 42);
+    }
+
+    function drawLivingRoom() {
+      // Cozy 2nd level room at night
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#222138');
+      g.addColorStop(1, '#342c44');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // Floor
+      ctx.fillStyle = '#4d3a34';
+      ctx.fillRect(0, 500, W, 220);
+
+      // Rug
+      ctx.fillStyle = '#734f5a';
+      ctx.beginPath(); ctx.roundRect(380, 535, 520, 95, 28); ctx.fill();
+
+      // Big TV
+      ctx.fillStyle = '#141418';
+      ctx.fillRect(460, 130, 360, 210);
+      const glow = 0.65 + Math.sin(sceneTime * 3) * 0.15;
+      const tvGrad = ctx.createLinearGradient(460, 130, 820, 340);
+      tvGrad.addColorStop(0, `rgba(110, 160, 255, ${glow})`);
+      tvGrad.addColorStop(1, `rgba(255, 130, 170, ${glow})`);
+      ctx.fillStyle = tvGrad;
+      ctx.fillRect(474, 144, 332, 182);
+
+      // TV Stand
+      ctx.fillStyle = '#2d211d';
+      ctx.fillRect(430, 350, 420, 35);
+
+      // Window showing night stars
+      ctx.fillStyle = '#13162b';
+      ctx.fillRect(100, 120, 180, 200);
+      ctx.strokeStyle = '#d7c4b0'; ctx.lineWidth = 6;
+      ctx.strokeRect(100, 120, 180, 200);
+      ctx.fillStyle = '#fff9d6';
+      ctx.beginPath(); ctx.arc(165, 170, 22, 0, Math.PI * 2); ctx.fill();
+
+      // Cozy Sofa (behind them)
+      ctx.fillStyle = '#6c4252';
+      ctx.beginPath(); ctx.roundRect(450, 425, 380, 105, 24); ctx.fill();
+      ctx.fillStyle = '#855265';
+      ctx.beginPath(); ctx.roundRect(435, 455, 40, 80, 14); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(805, 455, 40, 80, 14); ctx.fill();
+    }
+
+    function drawChurchOutside() {
+      // Romantic sunset sky
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#3a244f');
+      sky.addColorStop(0.5, '#c96f82');
+      sky.addColorStop(1, '#f7c59f');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Sun
+      ctx.fillStyle = 'rgba(255, 232, 170, 0.85)';
+      ctx.beginPath(); ctx.arc(640, 340, 75, 0, Math.PI * 2); ctx.fill();
+
+      // Church facade
+      ctx.fillStyle = '#f2e5d5';
+      ctx.fillRect(460, 190, 360, 290);
+      ctx.fillStyle = '#c88d67';
+      ctx.beginPath(); ctx.moveTo(430, 190); ctx.lineTo(640, 85); ctx.lineTo(850, 190); ctx.closePath(); ctx.fill();
+      // Cross
+      ctx.fillStyle = '#f5c97b';
+      ctx.fillRect(635, 35, 10, 56);
+      ctx.fillRect(618, 52, 44, 10);
+      // Door
+      ctx.fillStyle = '#5a3928';
+      ctx.beginPath(); ctx.roundRect(595, 355, 90, 125, [45, 45, 0, 0]); ctx.fill();
+
+      // Sidewalk
+      ctx.fillStyle = '#d3c2b4';
+      ctx.fillRect(0, 480, W, 240);
+      // Trees
+      [150, 1130].forEach(tx => {
+        ctx.fillStyle = '#5c3c28'; ctx.fillRect(tx - 16, 360, 32, 140);
+        ctx.fillStyle = '#3b6e4c';
+        ctx.beginPath(); ctx.arc(tx, 330, 75, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function drawSambil() {
+      // Bright modern mall
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#eef3fb');
+      bg.addColorStop(1, '#cfd9ea');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Shiny floor
+      ctx.fillStyle = '#dfe5f0';
+      ctx.fillRect(0, 490, W, 230);
+
+      // Storefronts
+      const colors = ['#ff8fb1', '#8ec5fc', '#ffd166', '#95d5b2'];
+      for (let i = 0; i < 4; i++) {
+        const sx = 90 + i * 285;
+        ctx.fillStyle = '#2d3142';
+        ctx.fillRect(sx, 200, 240, 290);
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(sx + 14, 214, 212, 60);
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.fillRect(sx + 14, 290, 212, 180);
+      }
+
+      // Sign
+      ctx.fillStyle = '#d9386a';
+      ctx.font = 'bold 42px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText('SAMBIL', 640, 120);
+      ctx.textAlign = 'left';
+    }
+
+    function drawPark() {
+      // Sunny romantic park
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#72c2ff');
+      sky.addColorStop(1, '#dff4ff');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Grass
+      ctx.fillStyle = '#5ca864';
+      ctx.fillRect(0, 440, W, 280);
+      // Path
+      ctx.fillStyle = '#e8d5b7';
+      ctx.fillRect(0, 515, W, 95);
+
+      // Trees
+      [180, 420, 880, 1100].forEach(tx => {
+        ctx.fillStyle = '#6b4730'; ctx.fillRect(tx - 16, 310, 32, 150);
+        ctx.fillStyle = '#3b8c4e';
+        ctx.beginPath(); ctx.arc(tx, 275, 78, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Bench
+      ctx.fillStyle = '#8b5a3c';
+      ctx.fillRect(550, 470, 180, 18);
+      ctx.fillRect(550, 435, 180, 16);
+    }
+
+    function drawRestaurant() {
+      // Candlelit restaurant
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#1f1118');
+      bg.addColorStop(1, '#3d1c28');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#2d141d';
+      ctx.fillRect(0, 500, W, 220);
+
+      // Warm pendant lights
+      [300, 640, 980].forEach(lx => {
+        ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, 180); ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 220, 140, 0.2)';
+        ctx.beginPath(); ctx.arc(lx, 210, 110, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffe599';
+        ctx.beginPath(); ctx.arc(lx, 190, 16, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Table with white cloth & candle
+      ctx.fillStyle = '#fff5ee';
+      ctx.beginPath(); ctx.roundRect(575, 455, 130, 80, 10); ctx.fill();
+      ctx.fillStyle = '#ffcf70';
+      ctx.beginPath(); ctx.arc(640, 442, 7 + Math.sin(sceneTime * 8) * 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawProposalScene() {
+      // Starry golden garden night
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#121024');
+      sky.addColorStop(0.6, '#2b2040');
+      sky.addColorStop(1, '#4b2c4a');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stars
+      for (let i = 0; i < 40; i++) {
+        const sx = (i * 197) % W;
+        const sy = (i * 89) % 340;
+        const a = 0.5 + 0.5 * Math.sin(sceneTime * 2 + i);
+        ctx.fillStyle = `rgba(255,255,230,${a})`;
+        ctx.beginPath(); ctx.arc(sx, sy, 2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Ground
+      ctx.fillStyle = '#26382b';
+      ctx.fillRect(0, 490, W, 230);
+
+      // Arch with fairy lights
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(640, 470, 210, Math.PI, Math.PI * 2); ctx.stroke();
+      for (let a = 0; a <= 12; a++) {
+        const ang = Math.PI + (Math.PI * a) / 12;
+        const lx = 640 + Math.cos(ang) * 210;
+        const ly = 470 + Math.sin(ang) * 210;
+        ctx.fillStyle = 'rgba(255, 225, 130, 0.9)';
+        ctx.beginPath(); ctx.arc(lx, ly, 6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function updateParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= dt * 0.45;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.font = `${p.size * 2}px sans-serif`;
+        ctx.fillText('❤', p.x, p.y);
+        ctx.restore();
+      }
+    }
+
+    // Main Loop
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (running) sceneTime += dt;
+
+      const scene = SCENES[sceneIndex];
+
+      // Player Movement (Arrow Keys)
+      const speed = 220;
+      const canMove = running && ['church_in', 'dates_sambil', 'dates_park'].includes(scene);
+      if (canMove) {
+        let moving = false;
+        if (keys['ArrowLeft']) { girl.x -= speed * dt; girl.dir = -1; moving = true; }
+        if (keys['ArrowRight']) { girl.x += speed * dt; girl.dir = 1; moving = true; }
+        if (keys['ArrowUp']) { girl.y -= speed * 0.65 * dt; moving = true; }
+        if (keys['ArrowDown']) { girl.y += speed * 0.65 * dt; moving = true; }
+
+        girl.x = Math.max(80, Math.min(W - 80, girl.x));
+        girl.y = Math.max(465, Math.min(615, girl.y));
+        if (moving) girl.walkCycle += dt * 10;
+
+        // Boy follows gently on date scenes
+        if (scene === 'dates_sambil' || scene === 'dates_park') {
+          const tx = girl.x + (girl.dir === 1 ? -95 : 95);
+          if (Math.abs(boy.x - tx) > 8) {
+            boy.x += Math.sign(tx - boy.x) * speed * 0.85 * dt;
+            boy.dir = Math.sign(tx - boy.x);
+            boy.walkCycle += dt * 9;
+          }
+          boy.y += (girl.y - 10 - boy.y) * dt * 4;
+        }
+      }
+
+      // Scene 1 trigger: meeting inside church
+      if (running && scene === 'church_in' && sceneFlag === 0) {
+        const dist = Math.hypot(girl.x - boy.x, girl.y - boy.y);
+        if (dist < 130) {
+          sceneFlag = 1;
+          spawnHearts((girl.x + boy.x) / 2, girl.y - 90, 14);
+          showDialog('Él (moreno y alto)', '¡Wow! Qué alegría verte de nuevo después de tanto tiempo.', [
+            { label: 'Responder', onClick: () => {
+              showDialog('Ella', '¡A mí también! No me imaginaba encontrarte aquí hoy.', [
+                { label: 'Ir a la sala del 2do nivel ➜', cls: 'yes', onClick: () => transitionTo(1) }
+              ]);
+            }}
+          ]);
+        }
+      }
+
+      // Scene 4 scripted slow walk outside church
+      if (running && scene === 'church_out') {
+        if (boy.x > 575) {
+          boy.x -= 68 * dt;
+          boy.walkCycle += dt * 6;
+        } else if (sceneFlag === 0) {
+          sceneFlag = 1;
+          showDialog('Él', 'Desde que nos volvimos a ver en la iglesia no dejo de pensar en ti... ¿Puedo ser tu novio?', [
+            { label: '¡SÍ, CLARO QUE SÍ! ❤️', cls: 'yes', onClick: () => {
+              spawnHearts(520, 430, 26);
+              showDialog('Ella', '¡Sí! Me haces muy feliz ❤️', [
+                { label: 'Ir a nuestras citas ➜', cls: 'yes', onClick: () => transitionTo(4) }
+              ]);
+            }}
+          ]);
+        }
+      }
+
+      // Render Scene
+      ctx.clearRect(0, 0, W, H);
+      if (scene === 'church_in') drawChurchInside();
+      else if (scene === 'living_room') drawLivingRoom();
+      else if (scene === 'church_out') drawChurchOutside();
+      else if (scene === 'dates_sambil') drawSambil();
+      else if (scene === 'dates_park') drawPark();
+      else if (scene === 'dates_restaurant') drawRestaurant();
+      else if (scene === 'proposal') drawProposalScene();
+      else drawProposalScene();
+
+      // Characters depth sort
+      if (boy.y < girl.y) {
+        drawBoy(ctx, boy);
+        drawGirl(ctx, girl);
+      } else {
+        drawGirl(ctx, girl);
+        drawBoy(ctx, boy);
+      }
+
+      updateParticles(dt);
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
